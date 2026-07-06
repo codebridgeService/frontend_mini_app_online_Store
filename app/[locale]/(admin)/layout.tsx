@@ -15,7 +15,7 @@ export default async function AdminLayout({
   const { locale } = await params
   
   const session = await getServerSession(authOptions)
-  if (!session || (session.user as any)?.role !== "SUPER_ADMIN") {
+  if (!session || ((session.user as any)?.role !== "ADMIN" && (session.user as any)?.role !== "SUPER_ADMIN")) {
     redirect(`/${locale}/login`)
   }
 

@@ -21,9 +21,9 @@ export function StatsSection() {
       .catch(() => {})
   }, [])
 
-  if (!data) return <section className="py-12 bg-background" />
+  if (!data || !data.stats) return <section className="py-12 bg-background" />
 
-  const { totalProducts, totalCustomers, totalStores } = data.stats
+  const { totalProducts = 0, totalCustomers = 0, totalStores = 0 } = data.stats
 
   const stats = [
     { label: "Total Users", value: totalCustomers.toLocaleString(), icon: Users, color: "from-blue-500 to-cyan-500", shadow: "shadow-blue-500/20" },

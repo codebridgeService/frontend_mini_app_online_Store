@@ -37,7 +37,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, role: "STORE_OWNER" }),
+        body: JSON.stringify({ ...form, role: "SELLER" }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.message || "Registration failed")

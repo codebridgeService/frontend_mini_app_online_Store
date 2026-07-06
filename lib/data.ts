@@ -1,3 +1,4 @@
+import { cache } from "react"
 import { getServerSession } from "next-auth"
 import { authOptions } from "./auth"
 import { redirect } from "next/navigation"
@@ -10,8 +11,8 @@ export async function requireSession(locale = "en"): Promise<any> {
   return session
 }
 
-/** Get the first store owned by the current user */
-export async function getCurrentStore(): Promise<any> {
+/** Get the first store owned by the current user (memoized per server request) */
+export const getCurrentStore = cache(async (): Promise<any> => {
   const session = await getServerSession(authOptions)
   if (!session?.user) return null
   try {
@@ -22,19 +23,16 @@ export async function getCurrentStore(): Promise<any> {
     console.error("[getCurrentStore] Error:", err)
     return null
   }
-}
+})
 
 /** Require a store; redirect to settings if none exists yet */
 export async function requireStore(locale = "en"): Promise<any> {
-  const session = await requireSession(locale)
-  try {
-    const token = (session as any)?.accessToken
-    const res = await serverFetch("/stores/me", {}, token)
-    if (!res.store) redirect(`/${locale}/dashboard/settings`)
-    return res.store
-  } catch {
+  await requireSession(locale)
+  const store = await getCurrentStore()
+  if (!store) {
     redirect(`/${locale}/dashboard/settings`)
   }
+  return store
 }
 
 // ── Dashboard Overview Stats ──────────────────────────────────────────────────
@@ -242,6 +240,30 @@ export async function getAdminSubscriptions(): Promise<any[]> {
     }))
   } catch (err) {
     console.error("[getAdminSubscriptions] Error:", err)
+    return []
+  }
+}
+
+export async function getAdminPriceTiers(): Promise<any[]> {
+  const session = await getServerSession(authOptions)
+  const token = (session as any)?.accessToken
+  try {
+    const res = await serverFetch("/admin/b2b/tiers", {}, token)
+    return res.tiers || []
+  } catch (err) {
+    console.error("[getAdminPriceTiers] Error:", err)
+    return []
+  }
+}
+
+export async function getAdminRFQs(): Promise<any[]> {
+  const session = await getServerSession(authOptions)
+  const token = (session as any)?.accessToken
+  try {
+    const res = await serverFetch("/admin/b2b/rfqs", {}, token)
+    return res.rfqs || []
+  } catch (err) {
+    console.error("[getAdminRFQs] Error:", err)
     return []
   }
 }

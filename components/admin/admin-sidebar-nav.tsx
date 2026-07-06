@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BarChart, Store, Users, Settings, Package, CreditCard } from "lucide-react"
+import { BarChart, Store, Users, Settings, Package, CreditCard, Layers, FileText } from "lucide-react"
 
 interface NavItem {
   href: string
@@ -26,8 +26,18 @@ export function AdminSidebarNav({ locale }: { locale: string }) {
     },
     {
       href: `/${locale}/admin/users`,
-      label: "Global Users",
+      label: "Users & B2B Buyers",
       icon: Users,
+    },
+    {
+      href: `/${locale}/admin/tiers`,
+      label: "Wholesale Tiers",
+      icon: Layers,
+    },
+    {
+      href: `/${locale}/admin/rfqs`,
+      label: "Wholesale RFQs",
+      icon: FileText,
     },
     {
       href: `/${locale}/admin/plans`,

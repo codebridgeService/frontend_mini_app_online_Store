@@ -19,19 +19,26 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) return null
 
         try {
+          const email = credentials.email.trim()
+          const password = credentials.password.trim()
+
           const res = await fetch(`${API_BASE_URL}/auth/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: credentials.email,
-              password: credentials.password,
-            }),
+            body: JSON.stringify({ email, password }),
           })
 
-          if (!res.ok) return null
+          if (!res.ok) {
+            const errText = await res.text().catch(() => "")
+            console.error(`[NextAuth] Login failed for ${email}: ${res.status}`, errText)
+            return null
+          }
 
           const data = await res.json()
-          if (!data.success || !data.user) return null
+          if (!data.success || !data.user) {
+            console.error(`[NextAuth] Login unsuccessful data for ${email}:`, data)
+            return null
+          }
 
           return {
             ...data.user,

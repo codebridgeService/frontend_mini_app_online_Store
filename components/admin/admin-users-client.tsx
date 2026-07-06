@@ -10,9 +10,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 const roleConfig: Record<string, { label: string, icon: any, color: string }> = {
+  ADMIN:        { label: "Platform Admin", icon: ShieldCheck, color: "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300" },
   SUPER_ADMIN:  { label: "Super Admin",  icon: ShieldCheck, color: "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300" },
+  SELLER:       { label: "Wholesale Seller", icon: UserCog, color: "bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300" },
   STORE_OWNER:  { label: "Store Owner",  icon: UserCog,     color: "bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300" },
-  STAFF:        { label: "Staff",        icon: User,        color: "bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300" },
+  USER:         { label: "B2B Buyer",    icon: User,        color: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300" },
   CUSTOMER:     { label: "Customer",     icon: User,        color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
 }
 
@@ -44,9 +46,9 @@ export function AdminUsersClient({ users }: { users: any[] }) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: "Total Users", value: users.length, color: "text-foreground" },
-          { label: "Store Owners", value: users.filter(u=>u.role==="STORE_OWNER").length, color: "text-purple-600 dark:text-purple-400" },
-          { label: "Staff", value: users.filter(u=>u.role==="STAFF").length, color: "text-blue-600 dark:text-blue-400" },
-          { label: "Customers", value: users.filter(u=>u.role==="CUSTOMER").length, color: "text-muted-foreground" },
+          { label: "Sellers", value: users.filter(u=>u.role==="SELLER"||u.role==="STORE_OWNER").length, color: "text-purple-600 dark:text-purple-400" },
+          { label: "B2B Buyers", value: users.filter(u=>u.role==="USER"||u.role==="CUSTOMER").length, color: "text-emerald-600 dark:text-emerald-400" },
+          { label: "Admins", value: users.filter(u=>u.role==="ADMIN"||u.role==="SUPER_ADMIN").length, color: "text-indigo-600 dark:text-indigo-400" },
         ].map(stat => (
           <Card key={stat.label} className="bg-card border-border text-card-foreground">
             <CardContent className="p-4">
@@ -71,7 +73,7 @@ export function AdminUsersClient({ users }: { users: any[] }) {
             </TableHeader>
             <TableBody>
               {filtered.map(u => {
-                const role = roleConfig[u.role] || roleConfig.CUSTOMER
+                const role = roleConfig[u.role] || roleConfig.USER
                 const RoleIcon = role.icon
                 return (
                   <TableRow key={u.id} className="border-border hover:bg-muted/40 transition-colors">
